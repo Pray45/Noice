@@ -3,36 +3,34 @@
 ## Project Overview
 - **Author & Maintainer:** Pray (`praypatel45@gmail.com`, GitHub: `https://github.com/Pray45/Noice`)
 - **Product Name:** Noice
-- **Architecture:** Multi-platform music player and website by Pray (`@Pray45`), consisting of:
-  1. **Backend (`Backend/`):** Node.js (ESM) + Express 5 + MongoDB/Mongoose + local disk song/cover storage (`Backend/storage/`) + optional Cloudinary. Provides catalog search/browse, stream resolution, lyrics fetching, and permanent server-side song storage.
-  2. **Website & Web Player (`Noice/`):** React 19 + Vite 6 + Tailwind CSS 3.4 (`tailwind.config.js` + `src/styles/tokens.css`, `refinement.css`, `home.css`, `motion.css`) + Zustand + Motion + Phosphor Icons. Connects to Express via `src/webShim/tauri.ts` (`/api/music/proxy`, `/api/music/stream/:id`, `/api/music/store`, `/api/music/lyrics`), plus `WebsiteView` & `DownloadView`.
-  3. **Windows Desktop App (`desktop/`):** Tauri v2 + Rust + React/TypeScript + Tailwind CSS. Native Windows desktop application (`Noice.exe`) with frameless chrome, SMTC media controls (`souvlaki`), tray icon, local library scanning, downloads, synced lyrics, and `"Store on Noice server"` backend integration.
+- **Architecture:** Multi-part music platform by Pray (`@Pray45`), consisting of:
+  1. **Backend (`Backend/`):** Original Node.js (ESM) + Express 5 + MongoDB/Mongoose + Cloudinary + Multer + `@google/generative-ai` + JWT/bcrypt API server (port `4000`). Restored to commit `e41068f9` with `/api/song`, `/api/album`, `/api/artist`, `/api/playlist`, `/api/user`, and `/api` Gemini AI routes.
+  2. **Website (`Noice/`):** Original Vite 6 + React 19 + React Router 7 + Tailwind CSS v4 (`@tailwindcss/vite`) + Axios web application restored to commit `e41068f9` (`App.jsx`, `Layout.jsx`, `api.js`, `contaxt.jsx`, Home/Album/Artist/Playlist/Liked/Song/Login/Register/AddSong views).
+  3. **Windows Desktop App (`desktop/`):** Standalone Tauri v2 + Rust + React/TypeScript + Tailwind CSS desktop application (`Noice.exe`), exporting under `export/` (`Noice_1.0.0_x64-setup.exe`, `Noice.exe`, `Noice-1.0.0-Windows-x64.zip`). Runs catalog browsing, InnerTube/JioSaavn streaming, local library scanning, downloads, and synced lyrics directly in Rust/TypeScript without account/login UI.
 
 ---
 
-## Song & Lyrics Sources
+## Song & Lyrics Sources (Desktop App)
 - **Primary Catalog & Streaming:** YouTube Music InnerTube API (`youtubei.js` v18.0.0) using `/browse` (`FEmusic_home`, `FEmusic_charts`, `FEmusic_new_releases`, albums `MPRE*`, artists `UC*`, playlists `VL*`/`PL*`), `/search`, `/music/get_search_suggestions`, and `/next` (`RDAMVM<videoId>` radio/autoplay).
-- **Audio Stream Resolution:** Races InnerTube clients (`VISIONOS`, `ANDROID_VR`, `IOS`, `ANDROID`, `WEB`, `YTMUSIC`, `TV`), probes chunks past 1 MiB to bypass unauthenticated CDN gates, and falls back to Piped API mirrors (`pipedapi.kavin.rocks`, `pipedapi.adminforge.de`, `api.piped.private.coffee`). Bounded 1 MiB `Range` chunking is used for YouTube CDN downloads and browser streaming proxy.
+- **Audio Stream Resolution:** Races InnerTube clients (`VISIONOS`, `ANDROID_VR`, `IOS`, `ANDROID`, `WEB`, `YTMUSIC`, `TV`), probes chunks past 1 MiB to bypass unauthenticated CDN gates, and falls back to Piped API mirrors (`pipedapi.kavin.rocks`, `pipedapi.adminforge.de`, `api.piped.private.coffee`). Bounded 1 MiB `Range` chunking is used for YouTube CDN downloads and streaming proxy.
 - **Secondary Catalog & Streaming:** JioSaavn API (`https://www.jiosaavn.com/api.php`) with DES-ECB media URL decryption (key `38346591`) and `320`/`160`/`96` kbps stream probing.
-- **Synced Lyrics:** Multi-provider cascade: `LRCLIB` (`/api/get`, `/api/search`) -> `LyricsPlus` (`lyricsplus.binimum.org/v2/lyrics/get`) -> `Genius` HTML scrape fallback, with MongoDB caching.
+- **Synced Lyrics:** Multi-provider cascade (LRCLIB, LyricsPlus, KuGou, SimpMusic, BetterLyrics, PaxSenix, Unison, Portato, YouTube captions) handled in the desktop Rust/TypeScript layer.
 
 ---
 
 ## Directory Map
-- `Backend/`
-  - `server.js` — Express server entry (port `4000`).
-  - `models/song.model.js` — `Songmodel` schema (`externalId`, `source`, `name`, `artist`, `album`, `img`, `audio`, `durationSec`, `storedOffline`, `localAudioPath`, `localCoverPath`, `mime`, `kbps`, `playCount`, `lyrics`).
-  - `models/history.model.js` — `HistoryModel` listening history schema.
-  - `services/innertubeService.js` — YouTube Music InnerTube catalog, browse, radio, Piped fallback, and multi-client stream resolver.
-  - `services/jiosaavnService.js` — JioSaavn search + DES-ECB stream decryption.
-  - `services/lyricsService.js` — LRCLIB / LyricsPlus / Genius lyrics service.
-  - `services/songStorageService.js` — Bounded-range chunked downloader saving audio to `Backend/storage/songs/` and covers to `Backend/storage/covers/` + MongoDB upsert.
-  - `controllers/musicController.js` & `routes/musicRoutes.js` — `/api/music/*` catalog, Range-supporting stream proxy, stored song CRUD, lyrics, history, and `/api/music/proxy` CORS relay for browser InnerTube/JioSaavn/lyrics requests.
-  - `controllers/songController.js` — Custom song upload (`/api/song/add`) with Cloudinary primary and local `Backend/storage/` fallback.
-- `Noice/`
-  - `vite.config.ts` — Aliases `@tauri-apps/*` to `src/webShim/tauri.ts` and proxies `/api` to `http://127.0.0.1:4000`.
-  - `src/webShim/tauri.ts` — Browser shim for `invoke`, `fetch` (`/api/music/proxy`), `persist_read`/`persist_write` (`localStorage`), `lyrics_get` (`/api/music/lyrics`), `download_start` (`/api/music/store`), and `BroadcastChannel("noice-pip")` popup mini player (`pip_*`).
-  - `src/App.tsx`, `src/styles/*`, `src/components/*`, `src/views/*`, `src/stores/*`, `src/lib/*` — Noice UI web player (`audio.ts` streams via `/api/music/stream/:id`, `desktopPlatform.ts` hides native caption buttons in browser), plus `src/views/WebsiteView.tsx` (`WebsiteView` & `DownloadView`).
+- `Backend/` (restored to pre-desktop commit `e41068f9`)
+  - `server.js` — Express 5 server entry (port `4000`), CORS, `connectDB()`, `connectCloudinary()`.
+  - `db/` — `connectDB.js`, `Connectcoudinary.js`.
+  - `models/` — `song.model.js`, `album.js`, `artist.js`, `playlist.js`, `user.js`.
+  - `controllers/` — `songController.js`, `albumController.js`, `artistController.js`, `playlistController.js`, `UsercrController.js`, `geminiAiController.js`.
+  - `routes/` — `songRoutes.js`, `albumRoutes.js`, `artistRoutes.js`, `playlistRoutes.js`, `userRouter.js`, `geminiAiRoutes.js`.
+  - `middlewares/` — `auth.middleware.js`, `multer.middleware.js`.
+- `Noice/` (restored to pre-desktop commit `e41068f9`)
+  - `vite.config.js`, `tailwind.config.js`, `vercel.json`, `index.html`, `package.json`.
+  - `src/App.jsx`, `src/Layout.jsx`, `src/api.js`, `src/contaxt.jsx`, `src/index.css`, `src/main.jsx`.
+  - `src/components/` — `Home/` (`Home`, `Carousel`, `RandomSong`, `TopAlbum`, `TopArtist`), `Album/`, `Artist/`, `Playlists/`, `Liked/`, `Song/`, `LogReg/` (`Login`, `Register`), `Nav.jsx`, `Controller.jsx`, `AddSong.jsx`, `loading/`.
+  - `src/Admin/AddSongByAdmin.jsx`, `src/new/` (`Card.jsx`, `Header.jsx`, `Songs.jsx`).
 - `desktop/`
   - Tauri v2 + Rust Windows desktop app (`com.noice.app`, `noice-desktop`, binary `Noice.exe`, plugin `tauri-plugin-noice-player`).
   - `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`, `src-tauri/windows/hooks.nsi`.

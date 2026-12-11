@@ -13,7 +13,6 @@ import userRouter from './routes/userRouter.js';
 import ArtistRouter from './routes/artistRoutes.js';
 import PlaylistRouter from './routes/playlistRoutes.js';
 import geminiAiRouter from './routes/geminiAiRoutes.js';
-import musicRouter from './routes/musicRoutes.js';
 
 const app = express();
 
@@ -37,7 +36,6 @@ app.use('/api/album', albumRouter);
 app.use('/api/artist', ArtistRouter);
 app.use('/api/playlist', PlaylistRouter);
 app.use('/api/user', userRouter);
-app.use('/api/music', musicRouter);
 app.use('/api', geminiAiRouter);
 
 app.get('/', (req, res) => {
