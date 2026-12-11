@@ -1,0 +1,42 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capability for the main window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "core:webview:allow-set-webview-zoom",
+    "opener:default",
+    "process:allow-restart",
+    "clipboard-manager:allow-write-image",
+    "noice-player:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://www.youtube.com/*" },
+        { "url": "https://music.youtube.com/*" },
+        { "url": "https://*.googlevideo.com/*" },
+        { "url": "https://jnn-pa.googleapis.com/*" },
+        { "url": "https://pipedapi.kavin.rocks/*" },
+        { "url": "https://pipedapi.adminforge.de/*" },
+        { "url": "https://api.piped.private.coffee/*" },
+        { "url": "https://open.spotify.com/*" },
+        { "url": "https://spotify.link/*" },
+        { "url": "https://api-partner.spotify.com/*" },
+        { "url": "https://api.spotify.com/*" },
+        { "url": "https://music.apple.com/*" },
+        { "url": "https://amp-api.music.apple.com/*" },
+        { "url": "https://api.tidal.com/*" },
+        { "url": "https://vivimusicanvas.mkmdevilmi.workers.dev/*" },
+        { "url": "https://*/*" }
+      ]
+    }
+  ]
+}

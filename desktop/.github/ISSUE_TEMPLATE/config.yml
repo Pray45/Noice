@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Pray45/Noice/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.
+  - name: Download Noice
+    url: https://github.com/Pray45/Noice/releases/latest
+    about: Get the latest version for Windows, macOS, Linux or Android.

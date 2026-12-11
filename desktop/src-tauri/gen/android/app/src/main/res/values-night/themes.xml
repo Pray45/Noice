@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.noice_desktop" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0B0B0C</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.noice_app</item>
+    </style>
+    <style name="Theme.noice_app" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>

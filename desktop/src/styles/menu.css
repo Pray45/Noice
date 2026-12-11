@@ -1,0 +1,22 @@
+.menu-sheet {
+  transform-origin: var(--menu-origin, top left);
+}
+
+.menu-light {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  border-radius: 10px;
+  background: rgb(var(--ink-1) / 0.085);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu-light.is-on {
+  opacity: 1;
+}
+
+.menu-light[data-danger="true"] {
+  background: rgb(var(--danger) / 0.15);
+}

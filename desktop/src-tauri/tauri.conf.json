@@ -1,0 +1,157 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Noice",
+  "mainBinaryName": "Noice",
+  "version": "1.0.0",
+  "identifier": "com.noice.app",
+  "build": {
+    "devUrl": "http://127.0.0.1:5174",
+    "beforeDevCommand": "pnpm dev:renderer",
+    "beforeBuildCommand": "pnpm build:web",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Noice",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 1000,
+        "minHeight": 640,
+        "resizable": true,
+        "decorations": false,
+        "backgroundColor": "#0a0a0a",
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: asset: http://asset.localhost localart: http://localart.localhost netmusic: http://netmusic.localhost; media-src 'self' blob: https: http://127.0.0.1:* asset: http://asset.localhost netmusic: http://netmusic.localhost; connect-src 'self' ipc: http://ipc.localhost https: http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$AUDIO/**", "$DOWNLOAD/**", "$MUSIC/**", "$APPDATA/**", "$APPCACHE/**"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "resources": { "resources/mpv/": "mpv/" },
+    "targets": ["nsis", "dmg", "app"],
+    "category": "Music",
+    "publisher": "Noice",
+    "homepage": "http://localhost:5173",
+    "copyright": "Copyright © 2026 Noice.",
+    "shortDescription": "A free music player",
+    "longDescription": "Noice is a free, calm music player for Windows with synced lyrics and server song storage.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/16x16.png",
+      "icons/24x24.png",
+      "icons/48x48.png",
+      "icons/64x64.png",
+      "icons/128x128@2x.png",
+      "icons/512x512.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": false,
+    "fileAssociations": [
+      {
+        "ext": ["mp3", "m4a", "aac", "flac", "ogg", "oga", "opus", "wav", "webm"],
+        "name": "Audio file",
+        "description": "Audio file",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ],
+    "windows": {
+      "digestAlgorithm": "sha256",
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "allowDowngrades": true,
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installerHooks": "windows/hooks.nsi",
+        "startMenuFolder": "Noice",
+        "displayLanguageSelector": false
+      }
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libayatana-appindicator3-1",
+          "librsvg2-2",
+          "gstreamer1.0-plugins-base",
+          "gstreamer1.0-plugins-good",
+          "gstreamer1.0-plugins-bad",
+          "gstreamer1.0-libav",
+          "libsecret-1-0",
+          "xdg-utils",
+          "xdg-desktop-portal"
+        ],
+        "section": "sound",
+        "priority": "optional",
+        "desktopTemplate": "linux/noice.desktop",
+        "files": {
+          "/usr/share/icons/hicolor/16x16/apps/noice.png": "icons/16x16.png",
+          "/usr/share/icons/hicolor/24x24/apps/noice.png": "icons/24x24.png",
+          "/usr/share/icons/hicolor/32x32/apps/noice.png": "icons/32x32.png",
+          "/usr/share/icons/hicolor/48x48/apps/noice.png": "icons/48x48.png",
+          "/usr/share/icons/hicolor/64x64/apps/noice.png": "icons/64x64.png",
+          "/usr/share/icons/hicolor/128x128/apps/noice.png": "icons/128x128.png",
+          "/usr/share/icons/hicolor/256x256/apps/noice.png": "icons/128x128@2x.png",
+          "/usr/share/icons/hicolor/512x512/apps/noice.png": "icons/512x512.png",
+          "/usr/share/icons/hicolor/scalable/apps/noice.svg": "icons/scalable/noice.svg"
+        }
+      },
+      "rpm": {
+        "release": "1",
+        "depends": [
+          "webkit2gtk4.1",
+          "libayatana-appindicator-gtk3",
+          "librsvg2",
+          "gstreamer1-plugins-base",
+          "gstreamer1-plugins-good",
+          "gstreamer1-plugins-bad-free",
+          "gstreamer1-libav",
+          "libsecret",
+          "xdg-utils",
+          "xdg-desktop-portal"
+        ],
+        "desktopTemplate": "linux/noice.desktop",
+        "files": {
+          "/usr/share/icons/hicolor/16x16/apps/noice.png": "icons/16x16.png",
+          "/usr/share/icons/hicolor/24x24/apps/noice.png": "icons/24x24.png",
+          "/usr/share/icons/hicolor/32x32/apps/noice.png": "icons/32x32.png",
+          "/usr/share/icons/hicolor/48x48/apps/noice.png": "icons/48x48.png",
+          "/usr/share/icons/hicolor/64x64/apps/noice.png": "icons/64x64.png",
+          "/usr/share/icons/hicolor/128x128/apps/noice.png": "icons/128x128.png",
+          "/usr/share/icons/hicolor/256x256/apps/noice.png": "icons/128x128@2x.png",
+          "/usr/share/icons/hicolor/512x512/apps/noice.png": "icons/512x512.png",
+          "/usr/share/icons/hicolor/scalable/apps/noice.svg": "icons/scalable/noice.svg"
+        }
+      },
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhDNUU4MUY1OUQ5NjhCMjAKUldRZ2k1YWQ5WUZlakhYaU9YQVpJZHJPdDlQZjg0TmRLZHJvZ2ZPUjhJR296ajNiV2ZRVVpsK3MK",
+      "endpoints": [
+        "https://github.com/Pray45/Noice/releases/latest/download/latest.json"
+      ],
+      "windows": { "installMode": "passive" }
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": ["noice"]
+      }
+    }
+  }
+}

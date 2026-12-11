@@ -1,0 +1,107 @@
+@keyframes bt-sheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+:root { --sheen: rgb(255 255 255 / 0.08); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --sheen: rgb(255 255 255 / 0.65); } }
+:root[data-theme="light"] { --sheen: rgb(255 255 255 / 0.65); }
+:root[data-theme="dark"] { --sheen: rgb(255 255 255 / 0.08); }
+
+@keyframes bt-spin {
+  to { transform: rotate(360deg); }
+}
+
+.bt-spin {
+  animation: bt-spin var(--dur-spin) linear infinite;
+}
+
+@keyframes bt-eq {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+
+:root {
+  --intro-ground: #0a0a0a;
+  --intro-ink: #f4f4f5;
+}
+
+.bt-eq {
+  transform-origin: bottom;
+  animation: bt-eq var(--dur-eq) var(--ease-in-out) infinite alternate;
+}
+
+@keyframes bt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bt-pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fade-in {
+  animation: bt-fade-in var(--dur-fade) var(--ease-out) both;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.bt-spin),
+  *:not(.bt-spin)::before,
+  *:not(.bt-spin)::after {
+    animation: none !important;
+    transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root.reduce-motion *:not(.bt-spin),
+:root.reduce-motion *:not(.bt-spin)::before,
+:root.reduce-motion *:not(.bt-spin)::after {
+  animation: none !important;
+  transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke !important;
+  scroll-behavior: auto !important;
+}
+
+:root.reduce-blur *,
+:root.reduce-blur *::before,
+:root.reduce-blur *::after {
+  backdrop-filter: none !important;
+}
+
+.bt-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.bt-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: linear-gradient(90deg, transparent 0%, var(--sheen) 50%, transparent 100%);
+  animation: bt-sheen var(--dur-sheen) var(--ease-in-out) infinite;
+}
+
+@keyframes bt-page-in {
+  from { opacity: 0; transform: translateY(var(--page-rise, 8px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bt-page-in {
+  animation: bt-page-in var(--dur-pageIn) var(--ease-emphasized) backwards;
+}
+
+.bt-label-in {
+  animation: bt-fade-in var(--dur-quick) var(--ease-out) both;
+}
+
+.bt-press {
+  transition: transform var(--dur-quick) var(--ease-out);
+}
+
+.bt-press:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+}

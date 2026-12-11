@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noice_player_widget_description">Now playing</string>
+    <string name="noice_player_widget_square_description">Now playing, square</string>
+    <string name="noice_player_widget_controls_description">Now playing with controls</string>
+    <string name="noice_player_widget_play">Play</string>
+    <string name="noice_player_widget_pause">Pause</string>
+    <string name="noice_player_widget_open">Open Noice</string>
+    <string name="noice_player_widget_previous">Previous</string>
+    <string name="noice_player_widget_next">Next</string>
+    <string name="noice_widget_preview_title">Song title</string>
+    <string name="noice_widget_preview_artist">Artist name</string>
+</resources>

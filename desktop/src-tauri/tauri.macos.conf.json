@@ -1,0 +1,35 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Noice",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 1000,
+        "minHeight": 640,
+        "resizable": true,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 20, "y": 28 },
+        "backgroundColor": "#0a0a0a",
+        "visible": false
+      }
+    ]
+  },
+  "bundle": {
+    "copyright": "Copyright © 2026 Pray",
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-",
+      "hardenedRuntime": false,
+      "entitlements": null,
+      "dmg": {
+        "windowSize": { "width": 660, "height": 400 },
+        "appPosition": { "x": 130, "y": 220 },
+        "applicationFolderPosition": { "x": 410, "y": 220 }
+      }
+    }
+  }
+}

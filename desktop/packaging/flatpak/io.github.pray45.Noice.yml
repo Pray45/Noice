@@ -1,0 +1,38 @@
+app-id: io.github.pray45.Noice
+runtime: org.gnome.Platform
+runtime-version: '48'
+sdk: org.gnome.Sdk
+command: noice-desktop
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --own-name=org.mpris.MediaPlayer2.noice
+  - --filesystem=xdg-music:rw
+  - --filesystem=xdg-download/Noice:create
+modules:
+  - name: noice
+    buildsystem: simple
+    build-commands:
+      - ar x Noice-1.0.0-linux-amd64.deb
+      - mkdir deb-root
+      - tar -xf data.tar.* -C deb-root
+      - install -Dm755 deb-root/usr/bin/noice-desktop /app/bin/noice-desktop
+      - install -Dm644 deb-root/usr/share/applications/Noice.desktop /app/share/applications/io.github.pray45.Noice.desktop
+      - sed -i -e 's/^Icon=.*/Icon=io.github.pray45.Noice/' -e 's/^Exec=.*/Exec=noice-desktop %U/' /app/share/applications/io.github.pray45.Noice.desktop
+      - for size in 16 24 32 48 64 128 256 512; do install -Dm644 deb-root/usr/share/icons/hicolor/${size}x${size}/apps/noice.png /app/share/icons/hicolor/${size}x${size}/apps/io.github.pray45.Noice.png; done
+      - install -Dm644 deb-root/usr/share/icons/hicolor/scalable/apps/noice.svg /app/share/icons/hicolor/scalable/apps/io.github.pray45.Noice.svg
+      - install -Dm644 io.github.pray45.Noice.metainfo.xml /app/share/metainfo/io.github.pray45.Noice.metainfo.xml
+    sources:
+      - type: file
+        url: https://github.com/Pray45/Noice/releases/download/v1.0.0/Noice-1.0.0-linux-amd64.deb
+        sha256: 510fc1c1ad89c4d81a31722b66576a9eebcf9e9d55877938305dee5437f715e8
+        only-arches:
+          - x86_64
+      - type: file
+        path: io.github.pray45.Noice.metainfo.xml

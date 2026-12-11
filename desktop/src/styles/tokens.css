@@ -1,0 +1,184 @@
+:root {
+  --font-app: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-title: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", Mangal;
+  --font-lyric: "Segoe UI Variable Display", "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Microsoft YaHei UI", "Malgun Gothic", "Noto Sans CJK JP", system-ui, sans-serif;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --base: 11 11 12;
+  --surface: 28 28 30;
+  --panel: 28 28 30;
+  --elevated: 44 44 46;
+  --raised: 58 58 60;
+
+  --ink-1: 245 245 247;
+  --ink-2: 174 174 178;
+  --ink-3: 142 142 147;
+
+  --separator: 56 56 58;
+  --line: 56 56 58;
+  --wash: 44 44 46;
+  --selected: 50 50 52;
+  --hover: 52 52 54;
+  --pressed: 60 60 62;
+  --sidebar-selected: 44 44 46;
+  --fill-a: 0.07;
+  --fill-hover-a: 0.10;
+  --edge-a: 0;
+  --tint-a: 0.10;
+
+  --accent: 124 155 255;
+  --on-accent: 28 28 30;
+  --primary: 124 155 255;
+  --on-primary: 28 28 30;
+  --on-danger: 255 255 255;
+  --on-scrim: 255 255 255;
+  --focus: 245 245 247;
+  --disabled-opacity: 0.5;
+
+  --warn: 250 191 36;
+  --danger: 255 69 58;
+  --danger-text: 255 69 58;
+
+  --card-edge: 255 255 255;
+  --scrim: 0 0 0;
+  --scrim-alpha: 0.10;
+
+  --shadow-card: none;
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.12);
+  --shadow-chip: none;
+  --shadow-plate: var(--shadow-float);
+  --shadow-held: 0 4px 12px rgb(0 0 0 / 0.16);
+  --shadow-disc: 0 2px 8px rgb(0 0 0 / 0.14);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --base: 247 247 245;
+  --surface: 255 255 255;
+  --panel: 255 255 255;
+  --elevated: 255 255 255;
+  --raised: 255 255 255;
+
+  --ink-1: 29 29 31;
+  --ink-2: 104 104 109;
+  --ink-3: 110 110 115;
+
+  --separator: 235 235 235;
+  --line: 235 235 235;
+  --wash: 240 240 240;
+  --selected: 232 232 234;
+  --hover: 236 236 236;
+  --pressed: 232 232 232;
+  --sidebar-selected: 232 232 234;
+  --fill-a: 0.06;
+  --fill-hover-a: 0.09;
+  --edge-a: 0;
+  --tint-a: 0.08;
+
+  --accent: 58 91 217;
+  --on-accent: 255 255 255;
+  --primary: 58 91 217;
+  --on-primary: 255 255 255;
+  --on-danger: 255 255 255;
+  --on-scrim: 255 255 255;
+  --focus: 29 29 31;
+
+  --warn: 181 84 10;
+  --danger: 255 59 48;
+  --danger-text: 215 0 21;
+
+  --card-edge: 0 0 0;
+  --scrim: 0 0 0;
+  --scrim-alpha: 0.10;
+
+  --shadow-card: none;
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.12);
+  --shadow-chip: none;
+  --shadow-plate: var(--shadow-float);
+  --shadow-held: 0 4px 12px rgb(0 0 0 / 0.10);
+  --shadow-disc: 0 2px 8px rgb(0 0 0 / 0.10);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    color-scheme: light;
+
+    --base: 247 247 245;
+    --surface: 255 255 255;
+    --panel: 255 255 255;
+    --elevated: 255 255 255;
+    --raised: 255 255 255;
+
+    --ink-1: 29 29 31;
+    --ink-2: 104 104 109;
+    --ink-3: 110 110 115;
+
+    --separator: 235 235 235;
+    --line: 235 235 235;
+    --wash: 240 240 240;
+    --selected: 232 232 234;
+    --hover: 236 236 236;
+    --pressed: 232 232 232;
+    --sidebar-selected: 232 232 234;
+    --fill-a: 0.06;
+    --fill-hover-a: 0.09;
+    --edge-a: 0;
+    --tint-a: 0.08;
+
+    --accent: 58 91 217;
+    --on-accent: 255 255 255;
+    --primary: 58 91 217;
+    --on-primary: 255 255 255;
+    --on-danger: 255 255 255;
+    --on-scrim: 255 255 255;
+    --focus: 29 29 31;
+
+    --warn: 181 84 10;
+    --danger: 255 59 48;
+    --danger-text: 215 0 21;
+
+    --card-edge: 0 0 0;
+    --scrim: 0 0 0;
+    --scrim-alpha: 0.10;
+
+    --shadow-card: none;
+    --shadow-float: 0 8px 24px rgb(0 0 0 / 0.12);
+    --shadow-chip: none;
+    --shadow-plate: var(--shadow-float);
+    --shadow-held: 0 4px 12px rgb(0 0 0 / 0.10);
+    --shadow-disc: 0 2px 8px rgb(0 0 0 / 0.10);
+  }
+}
+
+:root {
+  --ambient-0: 60 60 64;
+  --ambient-1: 40 40 44;
+  --on-art: 245 245 247;
+  --on-art-alpha: 1;
+  --on-art-track: 0.22;
+}
+
+:root[data-theme="light"] {
+  --on-art: 17 17 17;
+  --on-art-alpha: 1.4;
+  --on-art-track: 0.5;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --on-art: 17 17 17;
+    --on-art-alpha: 1.4;
+    --on-art-track: 0.5;
+  }
+}

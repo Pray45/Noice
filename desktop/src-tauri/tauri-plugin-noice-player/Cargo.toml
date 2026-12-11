@@ -1,0 +1,12 @@
+[package]
+name = "tauri-plugin-noice-player"
+version = "0.1.0"
+edition = "2024"
+publish = false
+links = "tauri-plugin-noice-player"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dependencies]
+tauri = "2"

@@ -3,18 +3,24 @@
   "version": "1.0.0",
   "description": "",
   "license": "ISC",
-  "author": "Pray",
+  "author": "Pray <praypatel45@gmail.com>",
+  "homepage": "https://github.com/Pray45/Noice",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pray45/Noice.git"
+  },
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "dev": "nodemon server.js",
-    "build": "echo \"No build step required\"",
+    "dev": "node server.js",
+    "build": "npm install",
     "start": "node server.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "bcrypt": "^5.1.1",
     "bcryptjs": "^3.0.2",
+    "bgutils-js": "^4.0.3",
     "cloudinary": "^2.6.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -23,7 +29,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^6.16.0",
     "mongoose": "^8.13.3",
-    "multer": "^1.4.5-lts.2"
+    "multer": "^1.4.5-lts.2",
+    "youtubei.js": "^18.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.0"

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="noice_widget_surface">#FFFFFFFF</color>
+    <color name="noice_widget_text">#FF1D1D1F</color>
+    <color name="noice_widget_muted">#FF68686D</color>
+    <color name="noice_widget_icon">#FF1D1D1F</color>
+    <color name="noice_widget_on_accent">#FFFFFFFF</color>
+    <color name="noice_widget_accent">#FFD54120</color>
+    <color name="noice_widget_cover_tint">#1FD54120</color>
+</resources>

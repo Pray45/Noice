@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.pray45.Noice</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Noice</name>
+  <summary>A free music player</summary>
+  <developer id="io.github.pray45">
+    <name>Pray</name>
+  </developer>
+  <description>
+    <p>Noice is a free music player with no ads, no account and no servers of its own. Your library, playlists and settings stay on your device.</p>
+    <p>Noice searches and plays songs from an online catalogue. It also plays your own music folders and music on network shares.</p>
+    <ul>
+      <li>Search songs, albums, artists, playlists and videos.</li>
+      <li>A queue with shuffle, repeat and endless Autoplay.</li>
+      <li>Synced lyrics with word-by-word highlighting.</li>
+      <li>Liked Songs and playlists, with imports from text lists, CSV files and playlist links.</li>
+      <li>Downloads for offline listening.</li>
+      <li>Equaliser, crossfade and a sleep timer.</li>
+      <li>Media keys, a tray icon, and a light, dark or system theme.</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.pray45.Noice.desktop</launchable>
+  <icon type="stock">io.github.pray45.Noice</icon>
+  <url type="homepage">https://github.com/Pray45/Noice</url>
+  <url type="bugtracker">https://github.com/Pray45/Noice/issues</url>
+  <url type="vcs-browser">https://github.com/Pray45/Noice</url>
+  <url type="contribute">https://github.com/Pray45/Noice/blob/main/CONTRIBUTING.md</url>
+  <url type="translate">https://github.com/Pray45/Noice/blob/main/CONTRIBUTING.md#translating-noice</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="language-profanity">mild</content_attribute>
+    <content_attribute id="sex-themes">mild</content_attribute>
+  </content_rating>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Music</category>
+    <category>Player</category>
+  </categories>
+  <provides>
+    <binary>noice-desktop</binary>
+  </provides>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Noice on the desktop</caption>
+      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/Pray45/Noice/main/.github/assets/desktop.jpg</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="1.0.1" date="2026-11-23"/>
+    <release version="1.0.0" date="2026-11-20">
+      <description>
+        <p>First public release, with Windows, macOS, Linux and Android downloads.</p>
+      </description>
+    </release>
+  </releases>
+</component>
