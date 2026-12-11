@@ -13,7 +13,7 @@
   "main": "server.js",
   "scripts": {
     "dev": "node server.js",
-    "build": "npm install",
+    "build": "echo \"No build step required\"",
     "start": "node server.js"
   },
   "dependencies": {
