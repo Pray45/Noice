@@ -22,6 +22,16 @@ class QueueMirror<T>(private val capacity: Int = MAX_ITEMS) {
         return kept.size
     }
 
+    fun replaceUpcoming(items: List<T>): Int {
+        if (current == NONE || list.isEmpty()) return replace(items, 0)
+        if (current + 1 < list.size) {
+            list.subList(current + 1, list.size).clear()
+        }
+        val count = minOf(items.size, capacity - list.size).coerceAtLeast(0)
+        list.addAll(items.take(count))
+        return count
+    }
+
     fun append(items: List<T>): Int {
         val count = minOf(items.size, capacity - list.size).coerceAtLeast(0)
         list.addAll(items.take(count))

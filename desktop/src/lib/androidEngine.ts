@@ -3,9 +3,11 @@ import {
   playerGetState,
   playerPause,
   playerPlay,
+  playerReplaceUpcoming,
   playerSeek,
   playerSetEq,
   playerSetQueue,
+  playerSetRepeat,
   playerSetSpeed,
   playerSetUrl,
   localLibraryTrackPath,
@@ -18,6 +20,7 @@ import {
   mediaEventsFor,
   queueItemFor,
   type MediaEvent,
+  type PlayerQueueItem,
   type PlayerSnapshot,
   type PlayMeta,
 } from "./androidPlayback";
@@ -51,7 +54,99 @@ let wantsPlayback = false;
 let emit: ((type: MediaEvent | "ended") => void) | null = null;
 const REFRESH_LIMIT = 3;
 const REFRESH_WINDOW_MS = 60_000;
+const NATIVE_LOOKAHEAD = 8;
 let refreshTimes: number[] = [];
+let upcomingSyncSeq = 0;
+let lastSyncedUpcomingSig = "";
+let queueSubAttached = false;
+
+type UpcomingTrackInput = {
+  id: string;
+  title: string;
+  artist?: string;
+  thumb?: string | null;
+  duration?: number;
+};
+
+async function buildUpcomingQueueItem(track: UpcomingTrackInput): Promise<PlayerQueueItem | null> {
+  const meta: PlayMeta = {
+    artist: track.artist,
+    artworkUrl: track.thumb ?? undefined,
+    durationMs: Math.round((track.duration ?? 0) * 1000),
+  };
+  if (track.id.startsWith("local:")) {
+    const contentUri = await localLibraryTrackPath(track.id);
+    if (!contentUri) return null;
+    const artworkData = await embeddedArt(meta.artworkUrl);
+    return { ...queueItemFor(track.id, track.title, "", {}, 0, meta), expiresAtEpochMs: null, contentUri, artworkData };
+  }
+  if (isNetworkId(track.id)) {
+    const port = await streamProxyPort();
+    const url = `http://127.0.0.1:${port}/?id=${encodeURIComponent(track.id)}`;
+    const artworkData = await embeddedArt(meta.artworkUrl);
+    return { ...queueItemFor(track.id, track.title, url, {}, 0, meta), expiresAtEpochMs: null, artworkData };
+  }
+  const maxKbps = currentStreamBitrate();
+  const addon = await addonStreamFor(track.id, maxKbps === undefined);
+  const stream =
+    addon?.stream ?? (maxKbps === undefined ? await resolveStream(track.id, false) : await resolveStream(track.id, false, maxKbps));
+  return queueItemFor(track.id, track.title, stream.url, headers(), expiryOf(stream.url, Date.now()), meta);
+}
+
+function upcomingForSync(
+  queue: UpcomingTrackInput[],
+  index: number,
+  repeat: "off" | "all" | "one" | undefined,
+): UpcomingTrackInput[] {
+  const tail = queue.slice(index + 1);
+  const combined = repeat === "all" && queue.length > 1 ? [...tail, ...queue.slice(0, index)] : tail;
+  return combined.slice(0, NATIVE_LOOKAHEAD);
+}
+
+async function syncUpcomingQueue(generation: number): Promise<void> {
+  if (typeof playerReplaceUpcoming !== "function") return;
+  const seq = ++upcomingSyncSeq;
+  const { usePlayer, currentTrack } = await import("../stores/player");
+  if (seq !== upcomingSyncSeq || generation !== playGeneration) return;
+  const state = usePlayer.getState();
+  const active = currentTrack(state);
+  if (!active || active.id !== currentId) return;
+  const repeat = state.repeat ?? "off";
+  if (typeof playerSetRepeat === "function") {
+    const nativeRepeat = repeat === "one" ? "one" : repeat === "all" && state.queue.length <= 1 ? "all" : "off";
+    void playerSetRepeat(nativeRepeat).catch(report("repeat"));
+  }
+  const upcoming = upcomingForSync(state.queue, state.index, repeat);
+  const sig = `${active.id}|${upcoming.map((item) => item.id).join(",")}`;
+  if (upcoming.length === 0) {
+    if (lastSyncedUpcomingSig && lastSyncedUpcomingSig !== sig) {
+      lastSyncedUpcomingSig = sig;
+      await playerReplaceUpcoming([]).catch(report("upcoming"));
+    }
+    return;
+  }
+  if (sig === lastSyncedUpcomingSig) return;
+  const resolved: PlayerQueueItem[] = [];
+  for (const track of upcoming) {
+    if (seq !== upcomingSyncSeq || generation !== playGeneration) return;
+    try {
+      const item = await buildUpcomingQueueItem(track);
+      if (seq !== upcomingSyncSeq || generation !== playGeneration) return;
+      if (!item) continue;
+      resolved.push(item);
+      await playerReplaceUpcoming(resolved);
+    } catch (error) {
+      console.warn(`[noice] android upcoming prefetch failed for ${track.id}: ${describeError(error)}`);
+    }
+  }
+  if (seq === upcomingSyncSeq && generation === playGeneration) {
+    lastSyncedUpcomingSig = sig;
+  }
+}
+
+function scheduleUpcomingSync(generation = playGeneration): void {
+  void syncUpcomingQueue(generation).catch(report("upcoming"));
+}
 
 function headers(): Record<string, string> {
   return { "User-Agent": MEDIA_USER_AGENT };
@@ -96,6 +191,7 @@ export async function androidPlayStream(id: string, title: string, fromSeconds =
   currentTitle = title;
   currentMeta = meta;
   refreshTimes = [];
+  lastSyncedUpcomingSig = "";
   const positionMs = Number.isFinite(fromSeconds) ? Math.max(0, Math.round(fromSeconds * 1000)) : 0;
   if (id.startsWith("local:")) {
     const contentUri = await localLibraryTrackPath(id);
@@ -106,6 +202,7 @@ export async function androidPlayStream(id: string, title: string, fromSeconds =
     const item = { ...queueItemFor(id, title, "", {}, 0, meta), expiresAtEpochMs: null, contentUri, artworkData };
     await playerSetQueue([item], 0, positionMs);
     if (generation === playGeneration && wantsPlayback) await playerPlay();
+    if (generation === playGeneration) scheduleUpcomingSync(generation);
     return;
   }
   if (isNetworkId(id)) {
@@ -116,6 +213,7 @@ export async function androidPlayStream(id: string, title: string, fromSeconds =
     const artworkData = await embeddedArt(meta.artworkUrl);
     await playerSetQueue([{ ...queueItemFor(id, title, url, {}, 0, meta), expiresAtEpochMs: null, artworkData }], 0, positionMs);
     if (generation === playGeneration && wantsPlayback) await playerPlay();
+    if (generation === playGeneration) scheduleUpcomingSync(generation);
     return;
   }
   const maxKbps = currentStreamBitrate();
@@ -128,6 +226,7 @@ export async function androidPlayStream(id: string, title: string, fromSeconds =
   await playerSetQueue([item], 0, positionMs);
   traceMark("player queued");
   if (generation === playGeneration && wantsPlayback) await playerPlay();
+  if (generation === playGeneration) scheduleUpcomingSync(generation);
 }
 
 export function adoptNativeItem(id: string, title: string): void {
@@ -231,6 +330,9 @@ function applySnapshot(next: PlayerSnapshot): void {
   const before = last;
   last = reported;
   if (reported.playing) refreshTimes = [];
+  if (reported.id !== null && reported.id !== currentId && currentId !== null) {
+    void syncNativeTrack({ index: reported.index, id: reported.id, reason: "sync" }).catch(report("track sync"));
+  }
   for (const type of mediaEventsFor(before, reported)) emit?.(type);
 }
 
@@ -275,9 +377,23 @@ export async function syncNativeTrack(event: TrackChanged): Promise<void> {
   const { currentTrack, usePlayer, adoptNativeTrack } = await import("../stores/player");
   const state = usePlayer.getState();
   if (currentTrack(state)?.id === event.id) return;
-  const at = state.queue.findIndex((track) => track.id === event.id);
+  let at = state.queue.findIndex((track, idx) => idx >= state.index && track.id === event.id);
+  if (at < 0) at = state.queue.findIndex((track) => track.id === event.id);
   if (at < 0) return;
+  const track = state.queue[at];
+  if (track) {
+    currentId = track.id;
+    currentTitle = track.title;
+    currentMeta = {
+      artist: track.artist,
+      durationMs: Math.round((track.duration ?? 0) * 1000),
+      artworkUrl: track.thumb ?? undefined,
+    };
+    refreshTimes = [];
+    lastSyncedUpcomingSig = "";
+  }
   adoptNativeTrack(at);
+  scheduleUpcomingSync();
 }
 
 async function handlePlayerAction(action: string): Promise<void> {
@@ -318,4 +434,16 @@ export function startAndroidEngine(dispatch: (type: MediaEvent | "ended") => voi
     console.warn(`[noice] player error ${event.code}: ${event.message}`);
     useUI.getState().toast(playFailedMessage(currentTitle), "error");
   });
+  if (!queueSubAttached) {
+    queueSubAttached = true;
+    void import("../stores/player").then(({ usePlayer }) => {
+      if (typeof usePlayer.subscribe !== "function") return;
+      usePlayer.subscribe((state, prev) => {
+        if (state.queue !== prev.queue || state.repeat !== prev.repeat) {
+          lastSyncedUpcomingSig = "";
+          if (currentId !== null) scheduleUpcomingSync();
+        }
+      });
+    });
+  }
 }

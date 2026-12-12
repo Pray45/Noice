@@ -826,10 +826,22 @@ export function resumeQueueAfterHydration(): void {
 }
 
 export function adoptNativeTrack(index: number): void {
-  const track = usePlayer.getState().queue[index];
+  const state = usePlayer.getState();
+  const track = state.queue[index];
   if (!track) return;
   loadedId = track.id;
-  usePlayer.setState({ index, position: 0 });
+  usePlayer.setState({
+    index,
+    position: 0,
+    duration: track.duration ?? 0,
+    buffering: false,
+    error: null,
+    played: [track, ...state.played.filter((item) => item.id !== track.id)].slice(0, PLAYED_LIMIT),
+  });
+  useLibrary.getState().pushHistory(track);
+  startListen(track);
+  prefetchLyrics(track);
+  refillIfNeeded();
 }
 
 export function nextBlendTarget(): BlendTarget | null {

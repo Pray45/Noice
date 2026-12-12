@@ -259,14 +259,14 @@ export function MiniPlayer() {
       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={phoneTransition(reduced, phoneTween(DURATION_MS.pageIn))}
-      className="relative touch-none text-ink-1"
+      className="relative mx-2 mb-2 shrink-0 touch-none overflow-hidden rounded-[16px] bg-elevated text-ink-1 ring-1 ring-ink-1/10 shadow-[0_8px_24px_rgb(0_0_0/0.28)]"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(event) => onPointerUp(event, false)}
       onPointerCancel={(event) => onPointerUp(event, true)}
     >
       <motion.div
-        className="relative flex items-center gap-1 overflow-hidden pl-3 pr-3 will-change-[opacity]"
+        className="relative flex items-center gap-1 overflow-hidden pl-2.5 pr-2.5 will-change-[opacity]"
         style={{ height: MINI_PLAYER_DP, opacity: rowFade }}
       >
         <motion.button
@@ -327,7 +327,7 @@ export function MiniPlayer() {
         >
           <PlayPauseGlyph playing={playing} buffering={buffering} />
         </motion.button>
-        <div aria-hidden="true" className="absolute inset-x-2 bottom-2 h-[2px] overflow-hidden rounded-full bg-separator">
+        <div aria-hidden="true" className="absolute inset-x-3 bottom-0 h-[2px] overflow-hidden rounded-full bg-separator">
           <motion.div data-progress-fill className="h-full origin-left bg-[rgb(var(--accent))]" style={{ scaleX: played }} />
         </div>
       </motion.div>

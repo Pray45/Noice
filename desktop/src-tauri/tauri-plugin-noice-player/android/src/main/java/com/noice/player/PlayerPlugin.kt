@@ -3,6 +3,8 @@ package com.noice.player
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.database.ContentObserver
+import android.graphics.Color
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -39,9 +41,22 @@ class PlayerPlugin(private val activity: Activity) : Plugin(activity) {
         eventSink = sink
         PlayerEvents.sink = sink
         PlayerService.start(activity)
+        clearSystemBarScrims()
         watchInsets(webView)
         watchMotionSetting(webView)
         HighRefresh.apply(activity)
+    }
+
+    override fun onPause(activity: AppCompatActivity) {
+        super.onPause(activity)
+        // Keep WebView JS alive while media playback is active so queue advance, autoplay,
+        // and stream URL refreshes continue uninterrupted when the screen turns off.
+        if (PlayerService.current?.playRequested() == true) {
+            webView?.apply {
+                onResume()
+                resumeTimers()
+            }
+        }
     }
 
     override fun onDestroy(activity: AppCompatActivity) {
@@ -80,12 +95,25 @@ class PlayerPlugin(private val activity: Activity) : Plugin(activity) {
     fun playerSetSystemBars(invoke: Invoke) {
         val dark = invoke.getArgs().optBoolean("dark", false)
         activity.runOnUiThread {
+            clearSystemBarScrims()
             WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
                 isAppearanceLightStatusBars = !dark
                 isAppearanceLightNavigationBars = !dark
             }
         }
         invoke.resolve()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun clearSystemBarScrims() {
+        activity.window.apply {
+            statusBarColor = Color.TRANSPARENT
+            navigationBarColor = Color.TRANSPARENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                isStatusBarContrastEnforced = false
+                isNavigationBarContrastEnforced = false
+            }
+        }
     }
 
     @Command
@@ -98,6 +126,7 @@ class PlayerPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun playerAppReady(invoke: Invoke) {
         LaunchGate.markReady()
+        activity.runOnUiThread { syncInsetsFromRoot() }
         invoke.resolve()
     }
 
@@ -146,6 +175,12 @@ class PlayerPlugin(private val activity: Activity) : Plugin(activity) {
     fun playerAppend(invoke: Invoke) = withPlayer(invoke) { player ->
         val items = parseItems(invoke.getArgs().getJSONArray("items"))
         invoke.resolve(JSObject().put("count", player.appendItems(items)))
+    }
+
+    @Command
+    fun playerReplaceUpcoming(invoke: Invoke) = withPlayer(invoke) { player ->
+        val items = parseItems(invoke.getArgs().getJSONArray("items"))
+        invoke.resolve(JSObject().put("count", player.replaceUpcoming(items)))
     }
 
     @Command
@@ -272,7 +307,10 @@ class PlayerPlugin(private val activity: Activity) : Plugin(activity) {
 
     @Command
     fun playerGetInsets(invoke: Invoke) {
-        invoke.resolve(insetsPayload(insets))
+        activity.runOnUiThread {
+            syncInsetsFromRoot()
+            invoke.resolve(insetsPayload(insets))
+        }
     }
 
     @Command
@@ -304,14 +342,21 @@ class PlayerPlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     private fun watchInsets(view: WebView) {
-        val listener = OnApplyWindowInsetsListener { _, applied ->
-            publishInsets(applied.getInsets(BARS_AND_CUTOUT))
-            applied
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(view, listener)
         val decor = activity.window.decorView
+        val listener = OnApplyWindowInsetsListener { target, applied ->
+            val passed = ViewCompat.onApplyWindowInsets(target, applied)
+            publishInsets(applied.getInsets(BARS_AND_CUTOUT))
+            passed
+        }
         ViewCompat.setOnApplyWindowInsetsListener(decor, listener)
         ViewCompat.requestApplyInsets(decor)
+        view.post { syncInsetsFromRoot() }
+    }
+
+    private fun syncInsetsFromRoot() {
+        val decor = activity.window.decorView
+        val root = ViewCompat.getRootWindowInsets(decor) ?: return
+        publishInsets(root.getInsets(BARS_AND_CUTOUT))
     }
 
     private fun publishInsets(bars: Insets) {

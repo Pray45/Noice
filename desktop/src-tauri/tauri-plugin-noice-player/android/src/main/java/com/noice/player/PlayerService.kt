@@ -403,6 +403,25 @@ class PlayerService : MediaLibraryService() {
         return count
     }
 
+    fun replaceUpcoming(items: List<QueueItem>): Int {
+        if (queue.current == QueueMirror.NONE || queue.size == 0) {
+            return replaceQueue(items, 0, 0)
+        }
+        val count = queue.replaceUpcoming(items)
+        val kept = queue.items.drop(queue.current + 1)
+        val fromIndex = (player.currentMediaItemIndex + 1).coerceIn(0, player.mediaItemCount)
+        if (fromIndex < player.mediaItemCount) {
+            player.removeMediaItems(fromIndex, player.mediaItemCount)
+        }
+        headersByUrl.clear()
+        queue.items.forEach(::remember)
+        if (kept.isNotEmpty()) {
+            player.addMediaItems(kept.map(::toMediaItem))
+        }
+        refreshLiked()
+        return count
+    }
+
     fun insertNext(items: List<QueueItem>): Int {
         val at = if (queue.current == QueueMirror.NONE) 0 else queue.current + 1
         val count = queue.insertNext(items)

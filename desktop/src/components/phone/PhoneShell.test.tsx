@@ -146,6 +146,18 @@ describe("PhoneShell", () => {
     expect(dock().className).not.toMatch(/#191d25|bg-white/);
   });
 
+  it("keeps the dock and mini player stacked cleanly without overlapping", () => {
+    usePlayer.setState({ queue: [track(1)], index: 0 });
+    render(<PhoneShell />);
+    const chrome = document.querySelector("[data-phone-chrome]") as HTMLElement;
+    const mini = screen.getByRole("region", { name: "Mini player" });
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(chrome.className).toContain("flex-col");
+    expect(chrome.contains(mini)).toBe(true);
+    expect(chrome.contains(nav)).toBe(true);
+    expect(mini.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("keeps the dock and mini player visible after scrolling down", () => {
     usePlayer.setState({ queue: [track(1)], index: 0 });
     render(<PhoneShell />);

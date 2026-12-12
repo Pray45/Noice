@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const snapshot = (id: string | null) => ({ playing: false, buffering: false, positionMs: 0, durationMs: 0, index: 0, id, speed: 1, repeat: 'off', shuffle: false });
 const mocks = vi.hoisted(() => ({
   resolveStream: vi.fn(), playerSetQueue: vi.fn(async (_items: { id: string }[], _index: number, _position: number) => {}), playerPlay: vi.fn(async () => {}),
+  playerReplaceUpcoming: vi.fn(async (_items: { id: string }[]) => ({ count: _items.length })),
+  playerSetRepeat: vi.fn(async (_mode: string) => {}),
   playerPause: vi.fn(async () => {}), playerSetUrl: vi.fn(async () => {}), localLibraryTrackPath: vi.fn(async () => 'content://song'),
   playerGetState: vi.fn(async () => snapshot(null)),
   streamProxyPort: vi.fn(async () => 4321),
@@ -171,6 +173,44 @@ describe('Native track changes', () => {
     expect(mocks.playerSetQueue).not.toHaveBeenCalled();
   });
 });
+
+describe('Native background upcoming queue sync', () => {
+  const flush = () => new Promise(done => setTimeout(done, 0));
+  beforeEach(() => {
+    mocks.player.queue = [
+      { id: 't1', title: 'One', artist: 'A' },
+      { id: 't2', title: 'Two', artist: 'B' },
+      { id: 't3', title: 'Three', artist: 'C' },
+    ];
+    mocks.player.index = 0;
+    mocks.player.position = 0;
+    mocks.resolveStream.mockImplementation(async (id: string) => ({ url: `https://media/${id}` }));
+  });
+
+  it('pre-resolves upcoming tracks into the native service so playback advances with screen off', async () => {
+    await androidPlayStream('t1', 'One');
+    await flush();
+    expect(mocks.playerSetQueue).toHaveBeenCalledWith([expect.objectContaining({ id: 't1' })], 0, 0);
+    expect(mocks.playerReplaceUpcoming).toHaveBeenLastCalledWith([
+      expect.objectContaining({ id: 't2', url: 'https://media/t2' }),
+      expect.objectContaining({ id: 't3', url: 'https://media/t3' }),
+    ]);
+  });
+
+  it('syncs the store track when waking up after native background track transitions', async () => {
+    vi.resetModules();
+    const engine = await import('./androidEngine');
+    const listener = (name: string) =>
+      mocks.listenPlayerEvent.mock.calls.filter(([event]) => event === name).at(-1)![1] as (payload: unknown) => void;
+    engine.startAndroidEngine(vi.fn());
+    await engine.androidPlayStream('t1', 'One');
+    await flush();
+    listener('player-state')({ ...snapshot('t2'), index: 1, playing: true });
+    await flush();
+    expect(mocks.player.index).toBe(1);
+    expect(mocks.player.position).toBe(0);
+  });
+});
 describe('Android stream refresh limit', () => {
   const flush = () => new Promise(done => setTimeout(done, 0));
   const handlerFor = (event: string) => mocks.listenPlayerEvent.mock.calls.find(([name]) => name === event)![1] as (payload: unknown) => void;
@@ -322,5 +362,43 @@ describe('Android Auto browse picks', () => {
       1,
     );
     expect(mocks.playerSetQueue).not.toHaveBeenCalled();
+  });
+});
+
+describe('Native background upcoming queue sync', () => {
+  const flush = () => new Promise(done => setTimeout(done, 0));
+  beforeEach(() => {
+    mocks.player.queue = [
+      { id: 't1', title: 'One', artist: 'A' },
+      { id: 't2', title: 'Two', artist: 'B' },
+      { id: 't3', title: 'Three', artist: 'C' },
+    ];
+    mocks.player.index = 0;
+    mocks.player.position = 0;
+    mocks.resolveStream.mockImplementation(async (id: string) => ({ url: `https://media/${id}` }));
+  });
+
+  it('pre-resolves upcoming tracks into the native service so playback advances with screen off', async () => {
+    await androidPlayStream('t1', 'One');
+    await flush();
+    expect(mocks.playerSetQueue).toHaveBeenCalledWith([expect.objectContaining({ id: 't1' })], 0, 0);
+    expect(mocks.playerReplaceUpcoming).toHaveBeenLastCalledWith([
+      expect.objectContaining({ id: 't2', url: 'https://media/t2' }),
+      expect.objectContaining({ id: 't3', url: 'https://media/t3' }),
+    ]);
+  });
+
+  it('syncs the store track when waking up after native background track transitions', async () => {
+    vi.resetModules();
+    const engine = await import('./androidEngine');
+    const listener = (name: string) =>
+      mocks.listenPlayerEvent.mock.calls.filter(([event]) => event === name).at(-1)![1] as (payload: unknown) => void;
+    engine.startAndroidEngine(vi.fn());
+    await engine.androidPlayStream('t1', 'One');
+    await flush();
+    listener('player-state')({ ...snapshot('t2'), index: 1, playing: true });
+    await flush();
+    expect(mocks.player.index).toBe(1);
+    expect(mocks.player.position).toBe(0);
   });
 });

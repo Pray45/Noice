@@ -15,15 +15,13 @@ import { useSheetOpen } from "./phoneOverlays";
 import { pageCardOf, sheetProgress, watchSheetInterruptions } from "./sheetTravel";
 import { TabBar } from "./TabBar";
 import { useEdgeBack } from "./useEdgeBack";
-import { useNativeTabBar } from "./useNativeTabBar";
 import { useOverscrollStretch } from "./useOverscrollStretch";
 import { topStretchFor } from "./overscrollStretch";
 import { CurrentView } from "../../views/CurrentView";
-import { platform } from "../../lib/bridge";
 import { DURATION_MS, EASE_IN, EASE_OUT, PHONE_MS, fade, phoneTween, reducedMotion } from "../../lib/motion";
 import { navDirection, type NavDirection, type NavSnapshot } from "../../lib/navDirection";
 import { useScrimMounted } from "../../lib/useScrimMounted";
-import { INSET_TOP, INSET_BOTTOM, TAB_BAR_DP, phoneBottomPad, tabOfRoot } from "../../lib/phoneNav";
+import { INSET_TOP, INSET_BOTTOM, phoneBottomPad, tabOfRoot } from "../../lib/phoneNav";
 import { currentTrack, usePlayer } from "../../stores/player";
 import { useNavigation } from "../../stores/navigation";
 import { useUI } from "../../stores/ui";
@@ -96,8 +94,6 @@ export function PhoneShell() {
   useEffect(watchSheetInterruptions, []);
 
   const tabActive = view.name === "settings" ? null : tabOfRoot(view) ?? tab;
-  const nativeTabs = platform === "android";
-  useNativeTabBar({ enabled: nativeTabs, active: tabActive });
   useOverscrollStretch("view-scroll", { top: topStretchFor(view.name), bottom: true });
 
   useLayoutEffect(() => {
@@ -173,15 +169,15 @@ export function PhoneShell() {
           initial={false}
           animate={{ y: searchFocused && !reduced ? 12 : 0, opacity: searchFocused ? 0 : 1 }}
           transition={reduced ? fade : phoneTween(PHONE_MS.tab)}
-          className={`absolute inset-x-0 bottom-0 z-20 overflow-hidden rounded-t-[24px] bg-surface shadow-[0_-4px_24px_rgb(0_0_0/0.12)] ${searchFocused ? "pointer-events-none" : ""}`}
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col ${searchFocused ? "" : ""}`}
         >
-          <MiniPlayer />
-          {nativeTabs ? (
-            <div aria-hidden="true" className="shrink-0" style={{ height: TAB_BAR_DP }} />
-          ) : (
+          <div className={searchFocused ? "pointer-events-none" : "pointer-events-auto"}>
+            <MiniPlayer />
+          </div>
+          <div className={`shrink-0 rounded-t-[20px] bg-surface shadow-[0_-4px_24px_rgb(0_0_0/0.12)] ${searchFocused ? "pointer-events-none" : "pointer-events-auto"}`}>
             <TabBar activeTab={tabActive} />
-          )}
-          <div aria-hidden="true" className="bg-surface" style={{ height: INSET_BOTTOM }} />
+            <div aria-hidden="true" className="shrink-0 bg-surface" style={{ height: INSET_BOTTOM }} />
+          </div>
         </motion.div>
         {scrimOn && <motion.div aria-hidden="true" data-page-shade className="pointer-events-none absolute inset-0 z-30 bg-black will-change-[opacity]" style={{ opacity: pageShade }} />}
       </motion.div>

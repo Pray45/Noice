@@ -205,6 +205,14 @@ export function playerSetQueue(
   return playerCall("player_set_queue", { items, startIndex, startPositionMs });
 }
 
+export function playerReplaceUpcoming(items: PlayerQueueItem[]): Promise<{ count: number }> {
+  return playerCall("player_replace_upcoming", { items });
+}
+
+export function playerSetRepeat(mode: "off" | "all" | "one"): Promise<void> {
+  return playerCall<void>("player_set_repeat", { mode });
+}
+
 export function playerPlay(): Promise<void> {
   return playerCall<void>("player_play");
 }

@@ -11,7 +11,7 @@ export const TABS: readonly { id: TabId; labelKey: TKey; view: View }[] = [
 
 export const TAB_BAR_DP = 56;
 export const MINI_PLAYER_DP = 56;
-const MINI_GAP_DP = 8;
+const MINI_GAP_DP = 16;
 export const INSET_BOTTOM = "var(--inset-bottom, env(safe-area-inset-bottom, 0px))";
 export const INSET_TOP = "var(--inset-top, env(safe-area-inset-top, 0px))";
 

@@ -122,4 +122,14 @@ class QueueMirrorTest {
         assertFalse(queue.removeAt(5))
         assertEquals(0, queue.current)
     }
+
+    @Test
+    fun replaceUpcomingReplacesOnlyTailAfterCurrent() {
+        val queue = QueueMirror<String>()
+        queue.replace(listOf("a", "b", "c", "d"), 1)
+        assertEquals(2, queue.replaceUpcoming(listOf("x", "y")))
+        assertEquals(listOf("a", "b", "x", "y"), queue.items)
+        assertEquals(1, queue.current)
+        assertEquals("b", queue.currentItem())
+    }
 }
