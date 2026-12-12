@@ -8,6 +8,7 @@ type SideFlowerBranchProps = {
   speed?: "sway" | "sway-slow";
   size?: "md" | "sm";
   delayOffset?: number;
+  showOnMobile?: boolean;
   className?: string;
 };
 
@@ -20,14 +21,17 @@ export function SideFlowerBranch({
   speed = "sway",
   size = "md",
   delayOffset = 0,
+  showOnMobile = false,
   className = "",
 }: SideFlowerBranchProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const inView = useInView(hostRef, { once: true, amount: 0.2 });
   const reducedMotion = useReducedMotion();
 
-  const dimensions =
-    size === "sm" ? { width: 140, height: 150 } : { width: 210, height: 225 };
+  const sizeClass =
+    size === "sm"
+      ? "h-[106px] w-[98px] sm:h-[138px] sm:w-[128px] xl:h-[150px] xl:w-[140px]"
+      : "h-[126px] w-[118px] sm:h-[188px] sm:w-[176px] xl:h-[225px] xl:w-[210px]";
   const swayDuration = speed === "sway-slow" ? 8.8 : 6.2;
 
   const palette =
@@ -64,12 +68,11 @@ export function SideFlowerBranch({
       ref={hostRef}
       aria-hidden="true"
       style={{
-        ...dimensions,
         transform: flipTransform || undefined,
       }}
-      className={`pointer-events-none absolute hidden select-none xl:block ${
-        side === "left" ? "left-0" : "right-0"
-      } ${className}`}
+      className={`pointer-events-none absolute select-none ${
+        showOnMobile ? "block" : "hidden xl:block"
+      } ${sizeClass} ${side === "left" ? "left-0" : "right-0"} ${className}`}
     >
       {/* Gentle wind sway pivoted cleanly from the screen-edge stem anchor */}
       <motion.div

@@ -4,6 +4,7 @@ import bushFoliageUrl from "../assets/bush-foliage.jpg";
 type Wordmark3DProps = {
   as?: "h1" | "p";
   label?: string;
+  compactDepth?: boolean;
   className?: string;
 };
 
@@ -21,20 +22,39 @@ const BUSH_EXTRUSION_SHADOW = [
   "0 20px 34px rgba(18, 28, 12, 0.32)",
 ].join(", ");
 
-export function Wordmark3D({ as = "p", label = "noice", className = "" }: Wordmark3DProps) {
+const COMPACT_BUSH_SHADOW = [
+  "0 1px 0 #314B10",
+  "0 2px 0 #2B420D",
+  "0 3px 0 #233609",
+  "0 4px 0 #1A2906",
+  "0 5px 0 #121D03",
+  "0 12px 20px rgba(18, 28, 12, 0.28)",
+].join(", ");
+
+export function Wordmark3D({
+  as = "p",
+  label = "noice",
+  compactDepth = false,
+  className = "",
+}: Wordmark3DProps) {
   const Tag = as;
   const uid = useId().replace(/:/g, "");
   const rimFilterId = `bush-rim-${uid}`;
   const faceFilterId = `bush-face-${uid}`;
+  const rimScale = compactDepth ? 2.2 : 7;
+  const faceScale = compactDepth ? 1.1 : 3.2;
+  const extrusionShadow = compactDepth ? COMPACT_BUSH_SHADOW : BUSH_EXTRUSION_SHADOW;
 
   return (
     <Tag
-      className={`relative inline-block select-none font-sans leading-[0.82] font-extrabold tracking-[-0.06em] ${className}`}
+      className={`relative inline-block select-none font-sans font-extrabold ${
+        compactDepth ? "leading-[0.96] tracking-[-0.03em]" : "leading-[0.82] tracking-[-0.06em]"
+      } ${className}`}
     >
       {/* Hidden SVG filters giving the letter contours organic leafy topiary edges */}
       <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">
         <defs>
-          <filter id={rimFilterId} x="-12%" y="-12%" width="124%" height="124%">
+          <filter id={rimFilterId} x="-20%" y="-25%" width="140%" height="150%">
             <feTurbulence
               type="fractalNoise"
               baseFrequency="0.065"
@@ -45,12 +65,12 @@ export function Wordmark3D({ as = "p", label = "noice", className = "" }: Wordma
             <feDisplacementMap
               in="SourceGraphic"
               in2="noise"
-              scale="7"
+              scale={rimScale}
               xChannelSelector="R"
               yChannelSelector="G"
             />
           </filter>
-          <filter id={faceFilterId} x="-10%" y="-10%" width="120%" height="120%">
+          <filter id={faceFilterId} x="-15%" y="-20%" width="130%" height="140%">
             <feTurbulence
               type="fractalNoise"
               baseFrequency="0.08"
@@ -61,7 +81,7 @@ export function Wordmark3D({ as = "p", label = "noice", className = "" }: Wordma
             <feDisplacementMap
               in="SourceGraphic"
               in2="noise"
-              scale="3.2"
+              scale={faceScale}
               xChannelSelector="R"
               yChannelSelector="G"
             />
@@ -73,7 +93,7 @@ export function Wordmark3D({ as = "p", label = "noice", className = "" }: Wordma
       <span
         aria-hidden="true"
         style={{
-          textShadow: BUSH_EXTRUSION_SHADOW,
+          textShadow: extrusionShadow,
           filter: `url(#${rimFilterId})`,
         }}
         className="pointer-events-none absolute inset-0 px-[0.04em] text-[#283F0C]"

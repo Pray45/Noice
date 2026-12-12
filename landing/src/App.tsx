@@ -14,13 +14,18 @@ import {
   DeviceMobile,
   GithubLogo,
   Keyboard,
+  List,
   MusicNotes,
   Sparkle,
   Waveform,
+  X,
 } from "@phosphor-icons/react";
 import heroMountainsBg from "./assets/hero-mountains-bg.jpg";
 import heroFlowersFg from "./assets/hero-flowers-fg.png";
+import heroMountainsMobile from "./assets/hero-mountains-mobile.jpg";
+import heroFlowersMobileFg from "./assets/hero-flowers-mobile-fg.png";
 import appPanel from "./assets/app-panel.jpg";
+import appPanelMobile from "./assets/app-panel-mobile.jpg";
 import noiceLogo from "./assets/noice-logo.svg";
 import { LotusPondFooter } from "./components/LotusPondFooter";
 import { KineticIntro } from "./components/KineticIntro";
@@ -141,6 +146,7 @@ export default function App() {
   const [maxScrollX, setMaxScrollX] = useState(1400);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>("top");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const reducedMotion = useReducedMotion();
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -274,25 +280,78 @@ export default function App() {
             </a>
           </nav>
 
-          <a
-            href="#downloads"
-            className="group inline-flex items-center gap-1.5 rounded-full bg-[#1C2617] px-4 py-1.5 text-xs font-semibold text-[#FAF8F2] shadow-sm transition-colors duration-200 hover:bg-[#4F6A1D]"
-          >
-            <span>Download App</span>
-            <ArrowRight
-              size={13}
-              weight="bold"
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </a>
+          <div className="flex items-center gap-1.5">
+            <a
+              href="#downloads"
+              className="group inline-flex items-center gap-1.5 rounded-full bg-[#1C2617] px-3.5 py-1.5 text-xs font-semibold text-[#FAF8F2] shadow-sm transition-colors duration-200 hover:bg-[#4F6A1D] sm:px-4"
+            >
+              <span>Download</span>
+              <span className="hidden sm:inline">App</span>
+              <ArrowRight
+                size={13}
+                weight="bold"
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </a>
+
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#172116]/10 bg-white/80 text-[#172116] transition-colors hover:bg-[#172116]/5 md:hidden"
+            >
+              {mobileMenuOpen ? <X size={15} weight="bold" /> : <List size={15} weight="bold" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile navigation drawer */}
+        {mobileMenuOpen && (
+          <motion.nav
+            aria-label="Mobile"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.2, ease: PARALLAX_EASE }}
+            className="pointer-events-auto mx-auto mt-2 flex max-w-4xl flex-col gap-1 rounded-2xl border border-[#172116]/12 bg-white/95 p-2 shadow-[0_18px_40px_-12px_rgba(23,33,22,0.18)] backdrop-blur-xl md:hidden"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs transition-colors ${
+                    isActive
+                      ? "bg-[#6E8B2D]/14 font-semibold text-[#172116]"
+                      : "font-medium text-[#5A6556] hover:bg-[#172116]/5 hover:text-[#172116]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#6E8B2D]" />}
+                </a>
+              );
+            })}
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-1 flex items-center gap-2 rounded-xl border-t border-[#172116]/10 px-3.5 py-2.5 text-xs font-medium text-[#5A6556] hover:text-[#172116]"
+            >
+              <GithubLogo size={15} weight="bold" />
+              <span>GitHub (@Pray45)</span>
+            </a>
+          </motion.nav>
+        )}
       </header>
 
       {/* 4-Layer Parallax Hero Stage: Misty Mountains (z-0) -> Title (z-10) -> App Panel (z-20) -> Wildflower Slopes (z-30) */}
       <section
         id="top"
         ref={heroStageRef}
-        className="relative h-[210vh] w-full bg-[#FAF8F2]"
+        className="relative h-[180vh] w-full bg-[#FAF8F2] sm:h-[210vh]"
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
           {/* Layer 1 (Back): Cream sky, golden sun, birds & misty distant mountains */}
@@ -306,12 +365,18 @@ export default function App() {
             }}
             className="pointer-events-none absolute inset-0 z-0 origin-bottom will-change-transform"
           >
-            <motion.img
-              src={heroMountainsBg}
-              alt="Misty distant mountains and golden sun"
-              style={{ scale: skyScale }}
-              className="pointer-events-none h-full w-full origin-bottom object-cover object-bottom select-none will-change-transform"
-            />
+            <motion.div style={{ scale: skyScale }} className="h-full w-full origin-bottom">
+              <img
+                src={heroMountainsMobile}
+                alt="Misty distant mountains and golden sun"
+                className="block h-full w-full object-cover object-bottom select-none sm:hidden"
+              />
+              <img
+                src={heroMountainsBg}
+                alt="Misty distant mountains and golden sun"
+                className="hidden h-full w-full object-cover object-bottom select-none sm:block"
+              />
+            </motion.div>
           </motion.div>
 
           {/* Side-framing swaying floral branches inspired by vanshnagar.com */}
@@ -321,22 +386,24 @@ export default function App() {
             variant="morning-glory"
             speed="sway-slow"
             size="sm"
+            showOnMobile
             delayOffset={reducedMotion ? 0 : branchDelay}
-            className="top-[16vh] z-10"
+            className="top-[11vh] z-10 sm:top-[16vh]"
           />
           <SideFlowerBranch
             side="right"
             flipY
             variant="clematis"
             speed="sway"
+            showOnMobile
             delayOffset={reducedMotion ? 0 : branchDelay}
-            className="top-[11vh] z-10"
+            className="top-[8vh] z-10 sm:top-[11vh]"
           />
 
-          {/* Layer 2 (Mid-Back): Giant 3D Noice wordmark with bottom baseline tucked softly behind app panel */}
+          {/* Layer 2 (Mid-Back): 3D Noice wordmark—fully clear above panel on mobile, gently tucked behind panel bezel on desktop */}
           <motion.div
             style={{ y: wordmarkY, scale: wordmarkScale }}
-            className="pointer-events-none relative z-10 flex origin-top flex-col items-center px-4 pt-[19vh] text-center will-change-transform sm:pt-[12vh]"
+            className="pointer-events-none relative z-10 flex origin-top flex-col items-center px-4 pt-[12.5vh] text-center will-change-transform sm:pt-[12vh]"
           >
             <motion.div
               initial={reducedMotion ? false : { y: "98vh", scale: 0.94 }}
@@ -348,14 +415,14 @@ export default function App() {
               }}
               className="origin-top will-change-transform"
             >
-              <Wordmark3D as="h1" className="mt-[0.4vh] text-[min(21vw,28vh)]" />
+              <Wordmark3D as="h1" className="mt-[0.4vh] text-[24vw] sm:text-[min(21vw,28vh)]" />
             </motion.div>
           </motion.div>
 
-          {/* Layer 3 (Sandwiched between misty mountains/title and foreground wildflower slopes): Real Noice App Panel */}
+          {/* Layer 3 (Sandwiched between misty mountains/title and foreground wildflower slopes): Mobile APK on < sm, Desktop App on sm+ */}
           <motion.div
             style={{ y: dashboardY, scale: dashboardScale }}
-            className="absolute inset-x-0 top-[25.5vh] z-20 flex origin-top justify-center px-3 will-change-transform sm:top-[32.2vh] sm:px-6"
+            className="absolute inset-x-0 top-[27.5vh] z-20 flex origin-top justify-center px-3 will-change-transform sm:top-[32.2vh] sm:px-6"
           >
             <motion.div
               initial={reducedMotion ? false : { y: "78vh", scale: 0.94 }}
@@ -365,14 +432,27 @@ export default function App() {
                 delay: reducedMotion ? 0 : heroPopDelay,
                 ease: PARALLAX_EASE,
               }}
-              className="w-[min(90vw,110vh)] origin-top overflow-hidden rounded-[16px] border border-[#172116]/12 bg-white shadow-[0_32px_90px_-14px_rgba(20,30,15,0.28)] will-change-transform"
+              className="origin-top will-change-transform"
             >
-              <img
-                src={appPanel}
-                alt="Noice desktop music player interface"
-                className="block h-auto min-h-[64vh] w-full object-cover object-top select-none sm:min-h-0"
-                draggable={false}
-              />
+              {/* Mobile Portrait Android App Showcase (< 640px) */}
+              <div className="w-[min(68vw,272px)] overflow-hidden rounded-[22px] border border-[#172116]/12 bg-white shadow-[0_28px_72px_-12px_rgba(20,30,15,0.24)] sm:hidden">
+                <img
+                  src={appPanelMobile}
+                  alt="Noice Android mobile player interface in light theme"
+                  className="block h-auto w-full object-cover object-top select-none"
+                  draggable={false}
+                />
+              </div>
+
+              {/* Desktop Windows App Showcase (>= 640px) */}
+              <div className="hidden w-[min(90vw,110vh)] overflow-hidden rounded-[16px] border border-[#172116]/12 bg-white shadow-[0_32px_90px_-14px_rgba(20,30,15,0.28)] sm:block">
+                <img
+                  src={appPanel}
+                  alt="Noice desktop music player interface"
+                  className="block h-auto w-full object-cover object-top select-none"
+                  draggable={false}
+                />
+              </div>
             </motion.div>
           </motion.div>
 
@@ -381,9 +461,7 @@ export default function App() {
             style={{ scale: hillsScale }}
             className="pointer-events-none absolute inset-0 z-30 origin-bottom will-change-transform"
           >
-            <motion.img
-              src={heroFlowersFg}
-              alt="Sunlit green slopes with sunflowers and pink lilies"
+            <motion.div
               initial={reducedMotion ? false : { scale: 1.16 }}
               animate={{ scale: 1 }}
               transition={{
@@ -391,8 +469,19 @@ export default function App() {
                 delay: reducedMotion ? 0 : heroPopDelay,
                 ease: PARALLAX_EASE,
               }}
-              className="block h-full w-full origin-bottom object-cover object-bottom select-none will-change-transform"
-            />
+              className="h-full w-full origin-bottom will-change-transform"
+            >
+              <img
+                src={heroFlowersMobileFg}
+                alt="Sunlit green slopes with sunflowers, pink lilies, and purple tulips"
+                className="block h-full w-full object-cover object-bottom select-none sm:hidden"
+              />
+              <img
+                src={heroFlowersFg}
+                alt="Sunlit green slopes with sunflowers and pink lilies"
+                className="hidden h-full w-full object-cover object-bottom select-none sm:block"
+              />
+            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -401,28 +490,28 @@ export default function App() {
       <section
         id="advantages"
         ref={vineSectionRef}
-        className="relative z-40 h-[340vh] bg-white"
+        className="relative z-40 h-[280vh] bg-white sm:h-[340vh]"
       >
-        <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-16 pb-6 sm:pt-[9vh] sm:pb-10">
-          <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
-            <div className="grid grid-cols-2 gap-4 border-b border-[#172116]/12 pb-5 sm:grid-cols-4">
+        <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-16 pb-4 sm:pt-[9vh] sm:pb-10">
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-10">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-[#172116]/12 pb-3 sm:grid-cols-4 sm:gap-4 sm:pb-5">
               {STATS.map((stat) => (
                 <div key={stat.label}>
-                  <p className="font-serif text-2xl tracking-tight text-[#5B7722] sm:text-3xl">
+                  <p className="font-serif text-xl tracking-tight text-[#5B7722] sm:text-3xl">
                     {stat.value}
                   </p>
-                  <p className="mt-1 text-[11px] font-medium text-[#5A6556] sm:text-xs">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#5A6556] sm:mt-1 sm:text-xs">
                     {stat.label}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 max-w-4xl sm:mt-22">
-              <p className="text-xs font-bold tracking-[0.14em] text-[#6E8B2D] uppercase">
+            <div className="mt-3.5 max-w-4xl sm:mt-16 lg:mt-22">
+              <p className="text-[11px] font-bold tracking-[0.14em] text-[#6E8B2D] uppercase sm:text-xs">
                 Why Noice
               </p>
-              <h2 className="mt-2.5 font-serif text-3xl leading-[1.06] font-normal tracking-tight text-[#172116] sm:text-5xl">
+              <h2 className="mt-1.5 font-serif text-[1.75rem] leading-[1.08] font-normal tracking-tight text-[#172116] sm:mt-2.5 sm:text-5xl">
                 Everything a music player should be,{" "}
                 <span className="italic text-[#6E8B2D]">without the bloat.</span>
               </h2>
@@ -437,7 +526,7 @@ export default function App() {
             <motion.div
               ref={trackRef}
               style={{ x: trackX }}
-              className="flex w-max items-center pl-6 pr-[10vw] will-change-transform sm:pl-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]"
+              className="flex w-max items-center pl-4 pr-[8vw] will-change-transform sm:pr-[10vw] sm:pl-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]"
             >
               {ADVANTAGES.map((item, index) => (
                 <HorizontalVineSlot
@@ -452,8 +541,8 @@ export default function App() {
           </div>
 
           {/* Subtle horizontal vine scroll progress line */}
-          <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
-            <div className="flex items-center gap-4">
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-10">
+            <div className="flex items-center gap-3 sm:gap-4">
               <span className="font-mono text-[11px] text-[#838D7E]">01</span>
               <div className="relative h-px flex-1 overflow-hidden bg-[#172116]/12">
                 <motion.div
@@ -470,7 +559,7 @@ export default function App() {
       {/* Audio Craft & Ergonomics Deep-Dive */}
       <section
         id="capabilities"
-        className="relative z-40 overflow-hidden border-t border-[#172116]/10 bg-[#FAF8F2] px-6 py-24 sm:px-10"
+        className="relative z-40 overflow-hidden border-t border-[#172116]/10 bg-[#FAF8F2] px-4 py-16 sm:px-10 sm:py-24"
       >
         <SideFlowerBranch
           side="right"
@@ -490,13 +579,13 @@ export default function App() {
             <p className="text-xs font-bold tracking-[0.14em] text-[#6E8B2D] uppercase">
               Under the Hood
             </p>
-            <h2 className="mt-3 font-serif text-4xl leading-[1.08] tracking-tight text-[#172116] sm:text-5xl">
+            <h2 className="mt-3 font-serif text-3xl leading-[1.08] tracking-tight text-[#172116] sm:text-5xl">
               Precision playback paired with calm ergonomics
             </h2>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
-            <div className="rounded-2xl border border-[#172116]/10 bg-white p-8 shadow-sm">
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-8 lg:grid-cols-2">
+            <div className="rounded-2xl border border-[#172116]/10 bg-white p-5 shadow-sm sm:p-8">
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#6E8B2D]/12 text-[#5B7523]">
                   <Waveform size={21} weight="duotone" />
@@ -516,7 +605,7 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#172116]/10 bg-white p-8 shadow-sm">
+            <div className="rounded-2xl border border-[#172116]/10 bg-white p-5 shadow-sm sm:p-8">
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#6E8B2D]/12 text-[#5B7523]">
                   <Keyboard size={21} weight="duotone" />
@@ -526,7 +615,7 @@ export default function App() {
                   <p className="text-xs text-[#5A6556]">Designed for daily listening without friction</p>
                 </div>
               </div>
-              <ul className="mt-7 divide-y divide-[#172116]/10">
+              <ul className="mt-6 divide-y divide-[#172116]/10 sm:mt-7">
                 {ERGONOMIC_SPECS.map((spec) => (
                   <li key={spec.title} className="py-4 first:pt-0 last:pb-0">
                     <p className="text-sm font-semibold text-[#172116]">{spec.title}</p>
@@ -542,7 +631,7 @@ export default function App() {
       {/* Download & Platform Releases Section */}
       <section
         id="downloads"
-        className="relative z-40 overflow-hidden border-t border-[#172116]/10 bg-[#FAF8F2] px-6 py-24 sm:px-10"
+        className="relative z-40 overflow-hidden border-t border-[#172116]/10 bg-[#FAF8F2] px-4 py-16 sm:px-10 sm:py-24"
       >
         <SideFlowerBranch
           side="left"
@@ -559,13 +648,13 @@ export default function App() {
           className="bottom-6 z-0 opacity-90"
         />
         <div className="relative z-10 mx-auto max-w-6xl">
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 sm:gap-6">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-[#6E8B2D] uppercase">
                 <Sparkle weight="fill" size={13} />
                 Version 1.0.0
               </span>
-              <h2 className="mt-3 font-serif text-4xl tracking-tight text-[#172116] sm:text-5xl">
+              <h2 className="mt-3 font-serif text-3xl tracking-tight text-[#172116] sm:text-5xl">
                 Ready on desktop and mobile
               </h2>
             </div>
@@ -581,9 +670,9 @@ export default function App() {
             </a>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2">
             {/* Windows Card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#172116]/10 bg-white p-8 shadow-sm">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#172116]/10 bg-white p-6 shadow-sm sm:p-8">
               <div>
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#6E8B2D]/12 text-[#5B7523]">
                   <Desktop size={22} weight="duotone" />
@@ -594,23 +683,23 @@ export default function App() {
                 </p>
                 <ul className="mt-5 space-y-2 text-xs text-[#4C5648]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle size={15} weight="fill" className="text-[#6E8B2D]" />
+                    <CheckCircle size={15} weight="fill" className="shrink-0 text-[#6E8B2D]" />
                     <span>Windows Installer: <code className="rounded bg-[#FAF8F2] px-1.5 py-0.5 font-mono">Noice_1.0.0_x64.exe</code></span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle size={15} weight="fill" className="text-[#6E8B2D]" />
+                    <CheckCircle size={15} weight="fill" className="shrink-0 text-[#6E8B2D]" />
                     <span>Portable ZIP: <code className="rounded bg-[#FAF8F2] px-1.5 py-0.5 font-mono">Noice-1.0.0-Windows-x64.zip</code></span>
                   </li>
                 </ul>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
                 <a
                   href={WINDOWS_DOWNLOAD_URL}
                   download="Noice_1.0.0_x64.exe"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#1C2617] px-5 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C2617] px-5 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto"
                 >
                   <span>Download for Windows</span>
                   <ArrowRight size={14} weight="bold" />
@@ -619,7 +708,7 @@ export default function App() {
             </div>
 
             {/* Android Card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#172116]/10 bg-white p-8 shadow-sm">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#172116]/10 bg-white p-6 shadow-sm sm:p-8">
               <div>
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#6E8B2D]/12 text-[#5B7523]">
                   <DeviceMobile size={22} weight="duotone" />
@@ -630,23 +719,23 @@ export default function App() {
                 </p>
                 <ul className="mt-5 space-y-2 text-xs text-[#4C5648]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle size={15} weight="fill" className="text-[#6E8B2D]" />
+                    <CheckCircle size={15} weight="fill" className="shrink-0 text-[#6E8B2D]" />
                     <span>Signed APK (arm64-v8a): <code className="rounded bg-[#FAF8F2] px-1.5 py-0.5 font-mono">Noice-1.0.0-android-arm64.apk</code></span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle size={15} weight="fill" className="text-[#6E8B2D]" />
+                    <CheckCircle size={15} weight="fill" className="shrink-0 text-[#6E8B2D]" />
                     <span>Android 8.0+ (API 26) · Direct lossless &amp; synced lyrics</span>
                   </li>
                 </ul>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
                 <a
                   href={ANDROID_DOWNLOAD_URL}
                   download="Noice-1.0.0-android-arm64.apk"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#6E8B2D] px-5 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#6E8B2D] px-5 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto"
                 >
                   <MusicNotes size={14} weight="bold" />
                   <span>Download Android APK</span>
@@ -794,24 +883,25 @@ function HorizontalVineSlot({
       {/* Minimal Editorial Card */}
       <motion.div
         style={{ opacity: cardOpacity, y: cardLift }}
-        className={`w-[78vw] shrink-0 will-change-transform sm:w-[370px] md:w-[395px] ${isEven ? "-translate-y-8" : "translate-y-8"
-          }`}
+        className={`w-[78vw] shrink-0 will-change-transform sm:w-[370px] md:w-[395px] ${
+          isEven ? "-translate-y-2.5 sm:-translate-y-8" : "translate-y-2.5 sm:translate-y-8"
+        }`}
       >
-        <article className="group rounded-xl border border-[#172116]/12 bg-white p-6 shadow-[0_2px_12px_-4px_rgba(23,33,22,0.05)] transition-colors duration-300 hover:border-[#6E8B2D]/45 sm:p-7">
+        <article className="group rounded-xl border border-[#172116]/12 bg-white p-5 shadow-[0_2px_12px_-4px_rgba(23,33,22,0.05)] transition-colors duration-300 hover:border-[#6E8B2D]/45 sm:p-7">
           <div className="flex items-center gap-3 text-[11px] font-medium">
             <span className="font-mono text-[#6E8B2D] tabular-nums">{item.step}</span>
             <span className="h-px flex-1 bg-[#172116]/10" />
             <span className="tracking-[0.06em] text-[#838D7E] uppercase">{item.category}</span>
           </div>
 
-          <h3 className="mt-4 font-serif text-[1.65rem] leading-[1.12] font-normal tracking-tight text-[#172116] sm:text-[1.9rem]">
+          <h3 className="mt-3 font-serif text-[1.45rem] leading-[1.12] font-normal tracking-tight text-[#172116] sm:mt-4 sm:text-[1.9rem]">
             {item.title}
           </h3>
-          <p className="mt-2.5 text-[13.5px] leading-[1.65] text-[#556051] sm:text-[14px]">
+          <p className="mt-2 text-[13px] leading-[1.6] text-[#556051] sm:mt-2.5 sm:text-[14px] sm:leading-[1.65]">
             {item.body}
           </p>
 
-          <p className="mt-4 border-t border-[#172116]/8 pt-3 font-mono text-[11px] text-[#7A8475]">
+          <p className="mt-3.5 border-t border-[#172116]/8 pt-2.5 font-mono text-[10.5px] text-[#7A8475] sm:mt-4 sm:pt-3 sm:text-[11px]">
             {item.spec}
           </p>
         </article>
@@ -821,9 +911,9 @@ function HorizontalVineSlot({
       {hasNext && (
         <div
           aria-hidden="true"
-          className="pointer-events-none flex h-28 w-28 shrink-0 items-center justify-center sm:w-44"
+          className="pointer-events-none flex h-24 w-20 shrink-0 items-center justify-center sm:h-28 sm:w-44"
         >
-          <svg viewBox="0 0 176 112" className="h-28 w-28 overflow-visible sm:w-44">
+          <svg viewBox="0 0 176 112" className="h-24 w-20 overflow-visible sm:h-28 sm:w-44">
             {/* Subtle guide curve */}
             <path
               d={stemPath}

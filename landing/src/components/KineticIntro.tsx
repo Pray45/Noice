@@ -99,7 +99,7 @@ export function KineticIntro({ onComplete }: KineticIntroProps) {
             : { opacity: 1, y: 0 }
         }
         transition={{ duration: 0.3, ease: EASE_OUT }}
-        className="relative inline-flex select-none items-baseline font-sans text-[clamp(3.6rem,10vw,6.4rem)] leading-none font-normal tracking-[-0.03em] text-[#172116]"
+        className="relative inline-flex select-none items-baseline font-sans text-[clamp(3rem,14vw,6.4rem)] leading-none font-normal tracking-[-0.03em] text-[#172116]"
       >
         {/* n */}
         <span className="inline-block">n</span>
