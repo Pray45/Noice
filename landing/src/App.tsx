@@ -28,6 +28,7 @@ import { SideFlowerBranch } from "./components/SideFlowerBranch";
 import { Wordmark3D } from "./components/Wordmark3D";
 
 const GITHUB_URL = "https://github.com/Pray45/Noice";
+const PARALLAX_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const WINDOWS_DOWNLOAD_URL =
   "https://github.com/Pray45/Noice/releases/download/Desktop_v1.0.0/Noice_1.0.0_x64.exe";
 const ANDROID_DOWNLOAD_URL =
@@ -147,8 +148,9 @@ export default function App() {
   });
   const [branchDelay] = useState(() => {
     if (typeof window === "undefined") return 0;
-    return window.scrollY < 80 ? 1.65 : 0;
+    return window.scrollY < 80 ? 1.62 : 0;
   });
+  const heroPopDelay = branchDelay > 0 ? 1.62 : 0.04;
   const handleIntroComplete = useCallback(() => setShowIntro(false), []);
 
   useEffect(() => {
@@ -294,12 +296,23 @@ export default function App() {
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
           {/* Layer 1 (Back): Cream sky, golden sun, birds & misty distant mountains */}
-          <motion.img
-            src={heroMountainsBg}
-            alt="Misty distant mountains and golden sun"
-            style={{ scale: skyScale }}
-            className="pointer-events-none absolute inset-0 z-0 h-full w-full origin-bottom object-cover object-bottom select-none will-change-transform"
-          />
+          <motion.div
+            initial={reducedMotion ? false : { scale: 1.05 }}
+            animate={{ scale: 1 }}
+            transition={{
+              duration: 1.95,
+              delay: reducedMotion ? 0 : heroPopDelay,
+              ease: PARALLAX_EASE,
+            }}
+            className="pointer-events-none absolute inset-0 z-0 origin-bottom will-change-transform"
+          >
+            <motion.img
+              src={heroMountainsBg}
+              alt="Misty distant mountains and golden sun"
+              style={{ scale: skyScale }}
+              className="pointer-events-none h-full w-full origin-bottom object-cover object-bottom select-none will-change-transform"
+            />
+          </motion.div>
 
           {/* Side-framing swaying floral branches inspired by vanshnagar.com */}
           <SideFlowerBranch
@@ -320,27 +333,47 @@ export default function App() {
             className="top-[11vh] z-10"
           />
 
-          {/* Layer 2 (Mid-Back): Giant 3D Noice wordmark */}
+          {/* Layer 2 (Mid-Back): Giant 3D Noice wordmark with bottom baseline tucked softly behind app panel */}
           <motion.div
             style={{ y: wordmarkY, scale: wordmarkScale }}
-            className="pointer-events-none relative z-10 flex origin-top flex-col items-center px-4 pt-[8.2vh] text-center will-change-transform"
+            className="pointer-events-none relative z-10 flex origin-top flex-col items-center px-4 pt-[19vh] text-center will-change-transform sm:pt-[12vh]"
           >
-            <Wordmark3D as="h1" className="mt-[0.4vh] text-[min(21vw,28vh)]" />
+            <motion.div
+              initial={reducedMotion ? false : { y: "98vh", scale: 0.94 }}
+              animate={{ y: "0vh", scale: 1 }}
+              transition={{
+                duration: 1.9,
+                delay: reducedMotion ? 0 : heroPopDelay,
+                ease: PARALLAX_EASE,
+              }}
+              className="origin-top will-change-transform"
+            >
+              <Wordmark3D as="h1" className="mt-[0.4vh] text-[min(21vw,28vh)]" />
+            </motion.div>
           </motion.div>
 
           {/* Layer 3 (Sandwiched between misty mountains/title and foreground wildflower slopes): Real Noice App Panel */}
           <motion.div
             style={{ y: dashboardY, scale: dashboardScale }}
-            className="absolute inset-x-0 top-[26vh] z-20 flex origin-top justify-center px-2 will-change-transform sm:top-[28.5vh] sm:px-6"
+            className="absolute inset-x-0 top-[25.5vh] z-20 flex origin-top justify-center px-3 will-change-transform sm:top-[32.2vh] sm:px-6"
           >
-            <div className="min-h-[75vh] w-[min(94vw,134vh)] overflow-hidden rounded-[18px] border border-[#172116]/12 bg-white shadow-[0_32px_90px_-14px_rgba(20,30,15,0.28)]">
+            <motion.div
+              initial={reducedMotion ? false : { y: "78vh", scale: 0.94 }}
+              animate={{ y: "0vh", scale: 1 }}
+              transition={{
+                duration: 1.9,
+                delay: reducedMotion ? 0 : heroPopDelay,
+                ease: PARALLAX_EASE,
+              }}
+              className="w-[min(90vw,110vh)] origin-top overflow-hidden rounded-[16px] border border-[#172116]/12 bg-white shadow-[0_32px_90px_-14px_rgba(20,30,15,0.28)] will-change-transform"
+            >
               <img
                 src={appPanel}
                 alt="Noice desktop music player interface"
-                className="block h-full min-h-[75vh] w-full object-cover object-top select-none"
+                className="block h-auto min-h-[64vh] w-full object-cover object-top select-none sm:min-h-0"
                 draggable={false}
               />
-            </div>
+            </motion.div>
           </motion.div>
 
           {/* Layer 4 (Front): Sunflowers, pink lilies & mossy foreground slopes rising in parallax */}
@@ -348,10 +381,17 @@ export default function App() {
             style={{ scale: hillsScale }}
             className="pointer-events-none absolute inset-0 z-30 origin-bottom will-change-transform"
           >
-            <img
+            <motion.img
               src={heroFlowersFg}
               alt="Sunlit green slopes with sunflowers and pink lilies"
-              className="block h-full w-full object-cover object-bottom select-none"
+              initial={reducedMotion ? false : { scale: 1.16 }}
+              animate={{ scale: 1 }}
+              transition={{
+                duration: 1.95,
+                delay: reducedMotion ? 0 : heroPopDelay,
+                ease: PARALLAX_EASE,
+              }}
+              className="block h-full w-full origin-bottom object-cover object-bottom select-none will-change-transform"
             />
           </motion.div>
         </div>

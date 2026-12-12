@@ -91,15 +91,15 @@ export function LotusPondFooter({ githubUrl }: LotusPondFooterProps) {
           className="pointer-events-none absolute inset-0 z-0 h-full w-full origin-bottom object-cover object-bottom select-none will-change-transform"
         />
 
-        {/* Layer 2 (Mid): Big capitalized 3D bush `NOICE` rising so its baseline sits cleanly along the flower ridge */}
+        {/* Layer 2 (Mid): Compact capitalized 3D bush `NOICE` rising so its baseline sits cleanly along the flower ridge */}
         <motion.div
           style={{ y: wordmarkY, scale: wordmarkScale, rotateX: wordmarkRotateX }}
-          className="pointer-events-none absolute inset-x-0 bottom-[3.5vh] z-10 flex origin-bottom flex-col items-center px-2 text-center will-change-transform sm:bottom-[4.5vh]"
+          className="pointer-events-none absolute inset-x-0 bottom-[4vh] z-10 flex origin-bottom flex-col items-center px-2 text-center will-change-transform sm:bottom-[5.5vh]"
         >
           <Wordmark3D
             as="p"
             label="NOICE"
-            className="text-[min(24vw,42vh)] tracking-[-0.04em]"
+            className="text-[min(18vw,27vh)] tracking-[-0.04em]"
           />
         </motion.div>
 

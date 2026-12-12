@@ -48,9 +48,9 @@ export function KineticIntro({ onComplete }: KineticIntroProps) {
       window.setTimeout(() => setStage("pluck"), 280),
       window.setTimeout(() => setStage("drag"), 620),
       window.setTimeout(() => setStage("drop"), 1020),
-      window.setTimeout(() => setStage("settle"), 1440),
-      window.setTimeout(() => setStage("exit"), 1680),
-      window.setTimeout(() => onCompleteRef.current(), 2150),
+      window.setTimeout(() => setStage("settle"), 1400),
+      window.setTimeout(() => setStage("exit"), 1620),
+      window.setTimeout(() => onCompleteRef.current(), 2020),
     ];
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
@@ -87,7 +87,7 @@ export function KineticIntro({ onComplete }: KineticIntroProps) {
       aria-hidden="true"
       initial={{ opacity: 1 }}
       animate={stage === "exit" ? { opacity: 0 } : { opacity: 1 }}
-      transition={{ duration: 0.45, ease: EASE_OUT }}
+      transition={{ duration: 0.36, ease: EASE_OUT }}
       className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-[#FAF8F2]"
     >
       <motion.div
